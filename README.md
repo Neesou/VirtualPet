@@ -1,39 +1,98 @@
-# Virtual Pet ðŸ¾
+# 🐉 Virtual Pet – Drachi
 
-Ein kleines selbst gehostetes virtuelles Haustier.
+Ein kleines, selbst gehostetes virtuelles Haustier, das seinen eigenen Alltag erlebt.
 
-Das Projekt wird als kleines Feierabendprojekt entwickelt.
-Ziel ist ein charmantes, grafisches Haustier mit eigenen Bedürfnissen,
-Interaktionen und einfachen Animationen.
+**Drachi** ist ein browserbasiertes Virtual-Pet-Projekt, bei dem es darum geht, sich um einen kleinen Drachen zu kümmern, mit ihm zu spielen, ihn zu füttern und sein Zuhause in Ordnung zu halten.
 
-## Features (geplant)
+Das Projekt wird selbst gehostet und kombiniert einfache Spielmechaniken, persistente Speicherung und eine kleine, liebevoll gestaltete Spielwelt.
 
-- [ ] Eigenes Haustier
-- [ ] Grafische Zustände
-- [ ] Hunger
-- [ ] Energie
-- [ ] SpaÃŸ
-- [ ] Zuneigung
-- [ ] Füttern
-- [ ] Spielen
-- [ ] Streicheln
-- [ ] Schlafen
-- [ ] CSS-Animationen
-- [ ] SQLite-Speicherung
-- [ ] Zeitbasierte Entwicklung der Bedürfnisse
+---
 
-## Technologie
+## ✨ Features
 
-- Python
-- FastAPI
-- HTML
-- CSS
-- JavaScript
-- SQLite
+### 🐲 Drachi & Pflege
+- Individueller Name für Drachi
+- Hunger, Energie, Spaß und Zuneigung
+- Langfristige Verbundenheit
+- Füttern, Streicheln und Spielen
+- Schlafen und Erholen
+- Zeitabhängige Entwicklung der Bedürfnisse
+- Eigenständige Berechnung der Statuswerte auf dem Server
 
-## Entwicklungsumgebung
+### 🥕 Items & Shop
+- Verschiedene Nahrungsmittel und Spielzeuge
+- Items mit unterschiedlichen Auswirkungen auf Drachis Bedürfnisse
+- Inventar zum Aufbewahren und Verwenden gekaufter Items
+- Shop mit Drachentalern (DT)
+- Permanente Upgrades zur Erweiterung der maximalen Statuswerte
+- Erweiterbarer Item-Katalog
 
-Python 3.11 oder neuer empfohlen.
+### 🪙 Drachentaler
+Drachentaler können durch verschiedene Aktivitäten verdient werden.
+
+- Minispiele
+- Tagesbonus
+- Pflege und Interaktionen mit Drachi
+- Weitere Belohnungsmöglichkeiten
+
+### 🎮 Minispiele
+Aktuell stehen verschiedene Minispiele zur Verfügung, mit denen Drachentaler und weitere Belohnungen verdient werden können.
+
+- Blasenfangen
+- Memory
+
+Die Belohnungen und Spielabläufe werden serverseitig verarbeitet.
+
+### 🧹 Habitat
+Drachi lebt in seinem eigenen Habitat, das sich im Laufe der Zeit verändern kann.
+
+- Verschmutzung abhängig von verschiedenen Aktionen
+- Unterschiedliche Verschmutzungsstufen
+- Habitat reinigen
+- Futtertrog mit eigener Kapazität
+- Visuelle Darstellung von Verschmutzungen
+
+### 🌅 Tageszeit
+Drachis Habitat orientiert sich an der Tageszeit.
+
+- Sonnenaufgang
+- Tag
+- Sonnenuntergang
+- Nacht
+- Mond und Sterne bei Nacht
+- Standortbestimmung über Browserfreigabe oder manuelle Stadteingabe
+
+Die Tageszeiten orientieren sich am gewählten Standort.
+
+---
+
+## 🛠️ Technologie
+
+- **Python**
+- **FastAPI**
+- **JavaScript**
+- **HTML5**
+- **CSS3**
+- **SQLite**
+
+Spielwerte, Aktionen und wichtige Spielmechaniken werden serverseitig verarbeitet und gespeichert.
+
+---
+
+## 🚀 Installation
+
+### Voraussetzungen
+
+- Python 3.11 oder neuer
+- Git (optional)
+- Windows, Linux oder ein anderes System mit Python-Unterstützung
+
+### Repository klonen
+
+```bash
+git clone <REPOSITORY-URL>
+cd VirtualPet
+```
 
 ### Virtuelle Umgebung erstellen
 
@@ -43,53 +102,42 @@ python -m venv .venv
 
 ### Virtuelle Umgebung aktivieren
 
+Windows:
+
 ```powershell
 .\.venv\Scripts\Activate.ps1
 ```
 
+Linux:
+
+```bash
+source .venv/bin/activate
+```
+
 ### Abhängigkeiten installieren
 
-```powershell
+```bash
 pip install -r requirements-dev.txt
 ```
 
-### Anwendung starten
+### Spiel starten
 
-```powershell
+```bash
 python run.py
 ```
 
-Die Anwendung ist anschlieÃŸend unter folgender Adresse erreichbar:
+Anschließend ist das Spiel normalerweise unter folgender Adresse erreichbar:
 
 http://localhost:8000
 
-## Projektstatus
+---
 
-Das Projekt befindet sich aktuell in der Entwicklungsphase.
+## 📁 Projekt
 
-## Phase 1 (v0.2): Name, currency, shop and inventory
+Virtual Pet ist ein privates Entwicklungsprojekt und wird kontinuierlich erweitert.
 
-- Pet name can be changed in the web UI (max. 20 characters) and is saved in SQLite.
-- Drachentaler (DT) wallet starts with 100 DT.
-- Server-side shop purchase checks and inventory storage.
-- First five items: Drachenapfel, Drachenkeks, Honigtöpfchen, Wollknäuel and Drachenball.
-- Items can be used from the inventory; effects are applied server-side.
-- Legacy direct feeding action is disabled; feeding now uses shop items.
+Neue Items, Spielmechaniken und Verbesserungen am Habitat werden nach und nach ergänzt.
 
+---
 
-## Phase 2 – Drachentaler verdienen
-
-- Blasenfangen-Minispiel: 20 normale Blasen, 35 Sekunden, 2–4 Goldblasen.
-- Normale Belohnung: bis zu 20 DT entsprechend der gefangenen normalen Blasen.
-- Goldblasen: +5 DT je Treffer zusätzlich.
-- Tagesbonus: +20 DT einmal pro Kalendertag.
-- Pflegebonus: +2 DT für Streicheln, Spielen und Füttern; maximal 10 Pflege-DT täglich.
-- Spielrunde, Blasen-Treffer und Auszahlung werden serverseitig validiert.
-
-## Erweiterter Item-Katalog
-
-Der Shop-Katalog und die Preise sind zentral in `app/core/shop_logic.py` unter `SHOP_ITEMS` definiert. Verbrauchsitems werden wie bisher ins Inventar gelegt. Permanente Items der Kategorie `upgrade` werden direkt beim Kauf angewendet und können pro Upgrade nur einmal gekauft werden.
-
-Permanente Maximalwerte werden in `pet_state` gespeichert (`max_hunger`, `max_energy`, `max_fun`, `max_affection`, `max_food_bowl`). Die Maximalwerte werden im HUD angezeigt; Bedürfnisleisten skalieren relativ zum jeweiligen Maximum. Minigame-Fun-Rewards respektieren ebenfalls das erhöhte Spaßmaximum.
-
-Neu im Shop: Karotte, Brot, Kuchen, Kakao, Energie-Trank, Feder-Spielzeug, Drachen-Puzzle, Plüschtier, Herzbonbon, Kleines Geschenk sowie permanente Upgrades (Goldener Apfel, Energiekristall, Magischer Spielball, Herz-Kristall, Goldener Futternapf, Luxus-Drachenbett und Spielzeugkiste).
+🐉 **Pass gut auf Drachi auf!**
