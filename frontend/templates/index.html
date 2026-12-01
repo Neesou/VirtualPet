@@ -1,12 +1,158 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="de">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Virtual Pet</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Virtual Pet</title>
+  <link rel="stylesheet" href="/static/css/style.css">
 </head>
 <body>
-    <h1>Virtual Pet</h1>
-    <p>Unser virtuelles Haustier wird hier bald einziehen.</p>
+  <main class="app-shell">
+    <header class="topbar">
+      <div class="brand-mark">🐉</div>
+      <div><h1>Virtual Pet</h1><p>Dein kleiner Begleiter</p></div>
+      <div class="online-pill"><span></span>Online</div>
+    </header>
+
+    <section class="game-layout">
+      <section class="pet-card">
+        <div class="scene-top" id="scene-top"><span class="celestial" id="celestial">☀️</span><span class="stars" aria-hidden="true">✦ · ✧ · ✦</span><span class="cloud cloud-one">☁️</span><span class="cloud cloud-two">☁️</span><button class="time-settings" id="time-settings" type="button" title="Tageszeit einstellen">📍</button></div>
+        <div class="pet-stage" id="pet-stage">
+          <div class="pet-glow"></div>
+          <img class="dirt-overlay dirt-behind" id="dirt-behind" src="" alt="" aria-hidden="true">
+          <div class="pet-wrapper" id="pet-wrapper">
+            <img id="pet-image" src="/static/images/pet/dragon_idle.png" alt="Dein kleiner blauer Drache" onerror="this.style.display='none';document.getElementById('pet-fallback').style.display='block';">
+            <div id="pet-fallback" class="pet-fallback" style="display:none">🐉</div>
+          </div>
+          <div class="shadow"></div>
+          <img class="dirt-overlay dirt-front" id="dirt-front" src="" alt="" aria-hidden="true">
+        </div>
+        
+        <div class="pet-info">
+          <div class="name-row"><h2 id="pet-name">{{ pet_name }}</h2><button class="small-btn" id="rename-btn" type="button" title="Drachie umbenennen">✏️</button></div>
+          <div class="mood" id="pet-status">Mir geht es gut!</div>
+        </div>
+        <div class="message" id="message">Hallo! Schön, dass du da bist. 💙</div>
+      </section>
+
+
+      <aside class="side-panel">
+        <section class="wallet-card">
+          <div class="wallet-icon">🪙</div><div class="wallet-label">Drachentaler</div>
+          <div class="wallet-balance"><span id="coin-balance">100</span> <small>DT</small></div>
+          <button class="shop-open-btn" id="shop-open" type="button">🛒 Shop öffnen</button>
+          <div class="daily-status" id="daily-status">Pflegebonus heute: 0/10 DT</div>
+        </section>
+
+        <section class="stats-card">
+          <h3 id="needs-title">Bedürfnisse von Blue</h3>
+          <div class="stat"><div class="stat-head"><span>🍎 Hunger</span><span id="hunger-value">80%</span></div><div class="bar"><div class="fill hunger-fill" id="hunger-bar" style="width:80%"></div></div></div>
+          <div class="stat"><div class="stat-head"><span>⚡ Energie</span><span id="energy-value">80%</span></div><div class="bar"><div class="fill energy-fill" id="energy-bar" style="width:80%"></div></div></div>
+          <div class="stat"><div class="stat-head"><span>🎮 Spaß</span><span id="fun-value">70%</span></div><div class="bar"><div class="fill fun-fill" id="fun-bar" style="width:70%"></div></div></div>
+          <div class="stat"><div class="stat-head"><span>💙 Zuneigung</span><span id="affection-value">60%</span></div><div class="bar"><div class="fill affection-fill" id="affection-bar" style="width:60%"></div></div></div>
+          <div class="stat"><div class="stat-head"><span>🤝 Verbundenheit</span><span id="bond-value">0%</span></div><div class="bar"><div class="fill bond-fill" id="bond-bar" style="width:0%"></div></div></div>
+          <div class="stat"><div class="stat-head"><span>🧹 Zimmer-Schmutz</span><span id="dirt-value">0%</span></div><div class="bar"><div class="fill dirt-fill" id="dirt-bar" style="width:0%"></div></div></div>
+          <div class="stat"><div class="stat-head"><span>🥣 Futtertrog</span><span id="food-bowl-value">0 / 100</span></div><div class="bar"><div class="fill food-bowl-fill" id="food-bowl-bar" style="width:0%"></div></div></div>
+        </section>
+
+        <section class="actions-card">
+          <h3>Was möchtest du tun?</h3>
+          <div class="action-grid">
+            <button class="action-btn pet" data-action="pet"><span>✋</span><b>Streicheln</b></button>
+            <button class="action-btn sleep" data-action="sleep"><span>🌙</span><b id="sleep-label">Schlafen</b></button>
+            <button class="action-btn clean" data-action="clean"><span>🧹</span><b>Aufräumen</b></button>
+          </div>
+        </section>
+      </aside>
+    </section>
+    <section class="inventory-card inventory-wide"><h3>🎒 Dein Inventar</h3><div id="inventory-items" class="inventory-items"><div class="loading-text">Inventar wird geladen …</div></div></section>
+    <section class="minigame-launch-card games-wide"><h3>🎮 Spiele</h3><div class="game-launch-grid"><button class="bubble-game-open" id="bubble-game-open" type="button">🫧 Blasenfangen <small>Geschicklichkeit · DT & Spaß</small></button><button class="bubble-game-open memory-game-open" id="memory-game-open" type="button">🧠 Memory <small>8 Paare · max. 6 Fehler</small></button></div></section>
+
+    <dialog class="daily-dialog" id="daily-dialog">
+      <div class="daily-dialog-content">
+        <button class="small-btn daily-close" id="daily-close" type="button" title="Schließen">✕</button>
+        <div class="daily-gift-art">🎁</div>
+        <h2>Dein tägliches Geschenk!</h2>
+        <p>Ein kleines Geschenk für dich und deinen Drachen.</p>
+        <div class="daily-gift-amount">+20 DT</div>
+        <button class="daily-claim-btn" id="daily-claim" type="button">🎁 20 Drachentaler abholen</button>
+      </div>
+    </dialog>
+
+
+    <dialog class="bubble-dialog" id="bubble-dialog">
+      <div class="drachi-side-panel"><div class="drachi-comment-stage"><div class="pet-comment-bubble" id="pet-comment-bubble" hidden><span id="pet-comment-text"></span><img id="pet-emotion-image" alt=""></div><img class="drachi-peek-sprite" src="/static/images/comments/drachi_peek.png" alt="Drachi schaut beim Minispiel zu"></div></div>
+      <div class="bubble-dialog-content">
+        <div class="bubble-game-header"><div><h2>🫧 Blasenfangen</h2><p>Fange so viele Blasen wie möglich. Goldblasen bringen extra DT!</p></div><button class="small-btn" id="bubble-close" type="button" title="Schließen">✕</button></div>
+        <div class="bubble-game-hud"><span>⏱️ <strong id="bubble-timer">35</strong> s</span><span>🫧 <strong id="bubble-caught">0</strong>/<strong id="bubble-total">20</strong></span><span>🟡 <strong id="bubble-gold-caught">0</strong></span></div>
+        <div class="bubble-arena" id="bubble-arena"><div class="bubble-arena-hint" id="bubble-arena-hint">Bereit? Fange so viele Blasen wie möglich!</div></div>
+        <div class="bubble-result" id="bubble-result" hidden></div>
+        <div class="bubble-game-footer"><button class="bubble-game-start" id="bubble-game-start" type="button">▶ Spiel starten</button></div>
+      </div>
+    </dialog>
+
+
+
+    <dialog class="memory-dialog" id="memory-dialog">
+      <div class="drachi-side-panel"><div class="drachi-comment-stage"><div class="pet-comment-bubble" id="pet-comment-bubble" hidden><span id="pet-comment-text"></span><img id="pet-emotion-image" alt=""></div><img class="drachi-peek-sprite" src="/static/images/comments/drachi_peek.png" alt="Drachi schaut beim Minispiel zu"></div></div>
+      <div class="memory-dialog-content">
+        <div class="bubble-game-header"><div><h2>🧠 Drachen-Memory</h2><p>Finde alle 8 Paare. Du hast maximal 6 Fehler.</p></div><button class="small-btn" id="memory-close" type="button" title="Schließen">✕</button></div>
+        <div class="memory-hud"><span>🧩 Paare: <strong id="memory-pairs">0/8</strong></span><span>❌ Fehler: <strong id="memory-errors">0/6</strong></span></div>
+        <div class="memory-grid" id="memory-grid"></div>
+        <div class="memory-result" id="memory-result" hidden></div>
+        <div class="bubble-game-footer"><button class="bubble-game-start" id="memory-start" type="button">▶ Spiel starten</button></div>
+      </div>
+    </dialog>
+
+    <dialog class="shop-dialog" id="shop-dialog">
+      <div class="shop-dialog-content">
+        <div class="section-title-row"><h3>🛒 Drachen-Shop</h3><div class="shop-dialog-buttons"><button class="small-btn" id="shop-refresh" type="button" title="Shop aktualisieren">↻</button><button class="small-btn" id="shop-close" type="button" title="Schließen">✕</button></div></div>
+        <p class="shop-intro">Kleine Leckereien und Spielzeug für deinen Drachen.</p>
+        <div id="shop-items" class="shop-items"><div class="loading-text">Shop wird geladen …</div></div>
+      </div>
+    </dialog>
+
+
+    <button class="debug-open-btn" id="debug-open" type="button" title="Debug-Menü (F2)">🛠 Debug</button>
+    <dialog class="debug-dialog" id="debug-dialog">
+      <div class="debug-content">
+        <div class="section-title-row"><h2>🛠 Debug-Menü</h2><button class="small-btn" id="debug-close" type="button">✕</button></div>
+        <p>Werte direkt setzen. Änderungen werden gespeichert und sofort im Spiel angezeigt.</p>
+        <form id="debug-form">
+          <label class="debug-field debug-name">Drachi-Name <input name="pet_name" type="text" maxlength="20" required></label>
+          <div class="debug-slider-grid">
+            <label class="debug-field">🍎 Hunger <span class="debug-value" data-value-for="hunger">0</span>%<input name="hunger" type="range" min="0" max="100" step="1"></label>
+            <label class="debug-field">⚡ Energie <span class="debug-value" data-value-for="energy">0</span>%<input name="energy" type="range" min="0" max="100" step="1"></label>
+            <label class="debug-field">🎮 Spaß <span class="debug-value" data-value-for="fun">0</span>%<input name="fun" type="range" min="0" max="100" step="1"></label>
+            <label class="debug-field">💙 Zuneigung <span class="debug-value" data-value-for="affection">0</span>%<input name="affection" type="range" min="0" max="100" step="1"></label>
+            <label class="debug-field">🤝 Verbundenheit <span class="debug-value" data-value-for="bond">0</span>%<input name="bond" type="range" min="0" max="100" step="1"></label>
+            <label class="debug-field">🧹 Schmutz <span class="debug-value" data-value-for="dirt">0</span>%<input name="dirt" type="range" min="0" max="100" step="1"></label>
+            <label class="debug-field">🥣 Futtertrog <span class="debug-value" data-value-for="food_bowl">0</span>/100<input name="food_bowl" type="range" min="0" max="100" step="1"></label>
+            <label class="debug-field">🪙 Drachentaler <input name="coins" type="number" min="0" max="999999" step="1"></label>
+          </div>
+          <div class="debug-toggle-row"><label><input name="sleeping" type="checkbox"> Drachi schläft</label><label>Mood <select name="mood"><option value="normal">Normal</option><option value="grumpy">Mürrisch</option></select></label></div>
+          <div class="debug-actions"><button type="button" class="debug-preset" data-preset-dirt="20">Dreck 20%</button><button type="button" class="debug-preset" data-preset-dirt="40">40%</button><button type="button" class="debug-preset" data-preset-dirt="60">60%</button><button type="button" class="debug-preset" data-preset-dirt="80">80%</button><button type="button" class="debug-preset" data-preset-dirt="90">90%</button></div>
+          <button class="debug-save-btn" type="submit">💾 Werte übernehmen</button><div id="debug-message" class="debug-message"></div>
+        </form>
+      </div>
+    </dialog>
+
+
+    <dialog id="location-dialog" class="location-dialog">
+      <div class="location-content">
+        <h2>🌅 Drachis Tageszeiten</h2>
+        <p>Damit Drachi morgens die Sonne begrüßen und nachts unter dem Mond schlafen kann, brauchen wir deinen Standort oder eine Stadt. So berechnen wir Sonnenaufgang und Sonnenuntergang für sein Habitat.</p>
+        <button type="button" id="location-auto" class="location-choice">📍 Standort automatisch ermitteln</button>
+        <form id="location-city-form" class="location-city-form">
+          <label for="location-city">🏙️ Stadt manuell eingeben</label>
+          <div class="location-city-row"><input id="location-city" type="text" placeholder="z. B. Essen, Berlin oder Wien" required><button type="submit">Übernehmen</button></div>
+        </form>
+        <div id="location-message" class="location-message" role="status"></div>
+        <button type="button" id="location-later" class="location-later">Später / Tageszeit deaktivieren</button>
+      </div>
+    </dialog>
+    <footer>Ein kleines Zuhause für deinen Drachen <span>•</span> Version 0.3</footer>
+  </main>
+  <script src="/static/js/pet.js"></script>
 </body>
 </html>

@@ -1,3 +1,3 @@
-﻿"""
-Datenmodelle fÃ¼r Virtual Pet.
+"""
+Datenmodelle für Virtual Pet.
 """

@@ -1,0 +1,74 @@
+/*
+    Virtual Pet Stylesheet
+    Hier entsteht spÃ¤ter das Design des Spiels.
+*/
+
+/* ==========================================================
+   VIRTUAL PET - SPRITE SYSTEM
+   ========================================================== */
+
+.pet-placeholder {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    cursor: pointer;
+    user-select: none;
+}
+
+.pet-placeholder img {
+    display: block;
+    width: 240px;
+    height: 240px;
+    object-fit: contain;
+    image-rendering: pixelated;
+    filter: drop-shadow(0 12px 10px #00000050);
+    transition: transform 0.2s ease;
+}
+
+.pet-placeholder:hover img {
+    transform: scale(1.04);
+}
+
+/* Mobile Darstellung */
+
+@media (max-width: 600px) {
+    .pet-placeholder img {
+        width: 190px;
+        height: 190px;
+    }
+}
+
+/* Animationen fÃ¼r den Drachen */
+
+.pet-wrapper.jump {
+    animation: petJump 0.5s ease;
+}
+
+.pet-wrapper.shake {
+    animation: petShake 0.4s ease;
+}
+
+@keyframes petJump {
+    0%, 100% {
+        transform: translate(-50%, 0);
+    }
+
+    50% {
+        transform: translate(-50%, -60px);
+    }
+}
+
+@keyframes petShake {
+    0%, 100% {
+        transform: translate(-50%, 0);
+    }
+
+    25% {
+        transform: translate(-58%, 0);
+    }
+
+    75% {
+        transform: translate(-42%, 0);
+    }
+}
+

@@ -1,11 +1,11 @@
-﻿# Roadmap
+# Roadmap
 
-## Phase 1 - GrundgerÃ¼st
+## Phase 1 - Grundgerüst
 
 - [x] Projektstruktur
 - [ ] Haustierdesign
 - [ ] Grafiken
-- [ ] Grundlegende WeboberflÃ¤che
+- [ ] Grundlegende Weboberfläche
 
 ## Phase 2 - Haustier
 
@@ -16,7 +16,7 @@
 - [ ] Sleeping
 - [ ] Playing
 
-## Phase 3 - BedÃ¼rfnisse
+## Phase 3 - Bedürfnisse
 
 - [ ] Hunger
 - [ ] Energie
@@ -25,7 +25,7 @@
 
 ## Phase 4 - Interaktionen
 
-- [ ] FÃ¼ttern
+- [ ] Füttern
 - [ ] Spielen
 - [ ] Streicheln
 - [ ] Schlafen
@@ -34,7 +34,7 @@
 
 - [ ] SQLite
 - [ ] Spielstand speichern
-- [ ] Zeit seit letzter AktivitÃ¤t berechnen
+- [ ] Zeit seit letzter Aktivität berechnen
 
 ## Phase 6 - Erweiterungen
 
@@ -43,7 +43,7 @@ Nur wenn die Basisversion SpaÃŸ macht:
 - [ ] Level
 - [ ] Entwicklung
 - [ ] Dekoration
-- [ ] Weitere RÃ¤ume
+- [ ] Weitere Räume
 - [ ] Minispiele
 - [ ] Achievements
 - [ ] Sounds

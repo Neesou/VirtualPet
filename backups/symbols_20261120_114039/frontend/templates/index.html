@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Virtual Pet â€“ Blue</title>
+  <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+  <main class="app-shell">
+    <header class="topbar">
+      <div class="brand-mark">ðŸ‰</div>
+      <div><h1>Virtual Pet</h1><p>Dein kleiner Begleiter</p></div>
+      <div class="online-pill"><span></span> Online</div>
+    </header>
+    <section class="game-layout">
+      <section class="pet-card">
+        <div class="scene-top"><span class="sun">â˜€</span><span class="cloud cloud-one">â˜</span><span class="cloud cloud-two">â˜</span></div>
+        <div class="pet-stage" id="pet-stage">
+          <div class="pet-glow"></div>
+          <div class="pet-wrapper" id="pet-wrapper">
+            <img id="pet-image" src="/static/images/pet/dragon_idle.png" alt="Blue, dein kleiner blauer Drache" onerror="this.style.display='none';document.getElementById('pet-fallback').style.display='block';">
+            <div id="pet-fallback" class="pet-fallback" style="display:none">ðŸ‰</div>
+          </div>
+          <div class="shadow"></div>
+        </div>
+        <div class="pet-info"><h2>{{ pet_name }}</h2><div class="mood" id="pet-status">Mir geht es gut!</div></div>
+        <div class="message" id="message">Hallo! SchÃ¶n, dass du da bist. ðŸ’™</div>
+      </section>
+      <aside class="side-panel">
+        <section class="stats-card"><h3>Blue's BedÃ¼rfnisse</h3>
+          <div class="stat"><div class="stat-head"><span>ðŸŽ Hunger</span><span id="hunger-value">80%</span></div><div class="bar"><div class="fill hunger-fill" id="hunger-bar" style="width:80%"></div></div></div>
+          <div class="stat"><div class="stat-head"><span>âš¡ Energie</span><span id="energy-value">80%</span></div><div class="bar"><div class="fill energy-fill" id="energy-bar" style="width:80%"></div></div></div>
+          <div class="stat"><div class="stat-head"><span>ðŸŽ® SpaÃŸ</span><span id="fun-value">70%</span></div><div class="bar"><div class="fill fun-fill" id="fun-bar" style="width:70%"></div></div></div>
+          <div class="stat"><div class="stat-head"><span>ðŸ’™ Zuneigung</span><span id="affection-value">60%</span></div><div class="bar"><div class="fill affection-fill" id="affection-bar" style="width:60%"></div></div></div>
+        </section>
+        <section class="actions-card"><h3>Was mÃ¶chtest du tun?</h3><div class="action-grid">
+          <button class="action-btn feed" data-action="feed"><span>ðŸŽ</span><b>FÃ¼ttern</b></button>
+          <button class="action-btn play" data-action="play"><span>ðŸŽ¾</span><b>Spielen</b></button>
+          <button class="action-btn pet" data-action="pet"><span>âœ‹</span><b>Streicheln</b></button>
+          <button class="action-btn sleep" data-action="sleep"><span>ðŸŒ™</span><b id="sleep-label">Schlafen</b></button>
+        </div></section>
+      </aside>
+    </section>
+    <footer>Ein kleines Zuhause fÃ¼r Blue <span>â€¢</span> Version 0.1</footer>
+  </main>
+  <script src="/static/js/pet.js"></script>
+</body>
+</html>
