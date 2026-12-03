@@ -22,6 +22,15 @@
   const dailyStatus = document.getElementById("daily-status");
   const dailyDialog = document.getElementById("daily-dialog");
   const dailyClose = document.getElementById("daily-close");
+  const minigameRewardDialog = document.getElementById("minigame-reward-dialog");
+  const minigameRewardClose = document.getElementById("minigame-reward-close");
+  const minigameRewardOk = document.getElementById("minigame-reward-ok");
+  function showMinigameRewardPopup(session) {
+    if (session?.reward_eligible && Number(session.daily_minigame_plays) === 5 && minigameRewardDialog && !minigameRewardDialog.open) minigameRewardDialog.showModal();
+  }
+  function closeMinigameRewardPopup() { if (minigameRewardDialog?.open) minigameRewardDialog.close(); }
+  minigameRewardClose?.addEventListener("click", closeMinigameRewardPopup);
+  minigameRewardOk?.addEventListener("click", closeMinigameRewardPopup);
   const bubbleDialog = document.getElementById("bubble-dialog");
   const bubbleArena = document.getElementById("bubble-arena");
   const bubbleStartButton = document.getElementById("bubble-game-start");
@@ -186,6 +195,7 @@
       const result = await response.json();
       if (!result.ok) throw new Error(result.message || "Spielabrechnung fehlgeschlagen");
       if (bubbleHint) bubbleHint.textContent = "Runde geschafft!";
+      showMinigameRewardPopup(bubbleSession);
       drachiComment(result.total_reward > 0 ? "game_success" : "game_fail", true);
       if (bubbleResult) {
         bubbleResult.hidden = false;
@@ -239,11 +249,11 @@
   const memoryPairsLabel = document.getElementById("memory-pairs");
   const memoryErrorsLabel = document.getElementById("memory-errors");
   const memoryResult = document.getElementById("memory-result");
-  let memorySession = null, memoryBusy = false, memoryEnded = false, memoryFlipped = [], memoryMatched = new Set(), memoryErrors = 0, memoryPairs = 0;
+  let memorySession = null, memoryBusy = false, memoryEnded = false, memoryFlipped = [], memoryMatched = new Set(), memoryErrors = 0, memoryPairs = 0, memoryMaxErrors = 10;
   function resetMemoryBoard() {
-    memoryBusy = false; memoryEnded = false; memoryFlipped = []; memoryMatched = new Set(); memoryErrors = 0; memoryPairs = 0; memorySession = null;
+    memoryBusy = false; memoryEnded = false; memoryFlipped = []; memoryMatched = new Set(); memoryErrors = 0; memoryPairs = 0; memorySession = null; memoryMaxErrors = 10;
     if (memoryPairsLabel) memoryPairsLabel.textContent = "0/8";
-    if (memoryErrorsLabel) memoryErrorsLabel.textContent = "0/6";
+    if (memoryErrorsLabel) memoryErrorsLabel.textContent = `0/${memoryMaxErrors}`;
     if (memoryResult) { memoryResult.hidden = true; memoryResult.textContent = ""; }
     if (memoryGrid) memoryGrid.innerHTML = "";
     if (memoryStart) { memoryStart.disabled = false; memoryStart.textContent = "▶ Spiel starten"; }
@@ -261,7 +271,7 @@
       button.textContent = result.symbol; button.classList.add("flipped"); memoryFlipped.push(index);
       if (result.waiting) { memoryBusy = false; button.disabled = false; return; }
       memoryErrors = result.errors; memoryPairs = result.pairs_found;
-      if (memoryErrorsLabel) memoryErrorsLabel.textContent = `${memoryErrors}/6`;
+      if (memoryErrorsLabel) memoryErrorsLabel.textContent = `${memoryErrors}/${memoryMaxErrors}`;
       if (memoryPairsLabel) memoryPairsLabel.textContent = `${memoryPairs}/8`;
       if (result.matched) { drachiComment("memory_pair_found");
         memoryFlipped.forEach(i => { memoryMatched.add(i); const card=memoryGrid.querySelector(`[data-index="${i}"]`); card?.classList.add("matched"); card.disabled=true; });
@@ -279,7 +289,8 @@
       if (finished) { drachiComment(memoryPairs === 8 ? "game_perfect" : "game_success", true);
         memoryEnded = true;
         const won = memoryPairs === 8;
-        if (memoryResult) { memoryResult.hidden=false; memoryResult.innerHTML = won ? `🎉 <strong>Gewonnen!</strong><br>${memoryPairs} Paare · ${memoryErrors} Fehler<br>DT: ${memoryPairs*4 + (memoryErrors===0?5:0)} · Spaß: ${memoryPairs*2-memoryErrors+(memoryErrors===0?5:0)}` : `😅 Spiel beendet!<br>${memoryPairs} Paare gefunden · ${memoryErrors} Fehler<br>Verdient: ${memoryPairs*4} DT · Spaß: ${memoryPairs*2-memoryErrors}`; }
+        showMinigameRewardPopup(memorySession);
+        if (memoryResult) { const funReward = memoryPairs*2 + (won ? (memoryErrors===0?5:0) + Math.max(0,memoryMaxErrors-memoryErrors) : 0); memoryResult.hidden=false; memoryResult.innerHTML = won ? `🎉 <strong>Gewonnen!</strong><br>${memoryPairs} Paare · ${memoryErrors} Fehler<br>DT: ${memorySession.reward_eligible ? memoryPairs*4 + (memoryErrors===0?5:0) : 0} · Spaß: ${funReward}` : `😅 Spiel beendet!<br>${memoryPairs} Paare gefunden · ${memoryErrors} Fehler<br>Verdient: ${memorySession.reward_eligible ? memoryPairs*4 : 0} DT · Spaß: ${funReward}`; }
         if (memoryStart) { memoryStart.disabled=false; memoryStart.textContent="↻ Noch einmal spielen"; }
         await refreshState(); await refreshShop(); await refreshRewards();
       }
@@ -290,7 +301,7 @@
   async function startMemoryGame() {
     resetMemoryBoard(); if(memoryStart){memoryStart.disabled=true;memoryStart.textContent="Spiel wird vorbereitet …";}
     try {
-      const response=await fetch("/api/minigame/memory/start",{method:"POST"}); const data=await response.json(); if(!response.ok||!data.ok) throw new Error("Memory konnte nicht gestartet werden"); memorySession=data; drachiComment("game_start");
+      const response=await fetch("/api/minigame/memory/start",{method:"POST"}); const data=await response.json(); if(!response.ok||!data.ok) throw new Error("Memory konnte nicht gestartet werden"); memorySession=data; memoryMaxErrors = Number(data.max_errors) || 10; if (memoryErrorsLabel) memoryErrorsLabel.textContent = `0/${memoryMaxErrors}`; drachiComment("game_start");
       for(let i=0;i<16;i++){const card=document.createElement("button");card.type="button";card.className="memory-card";card.textContent="?";card.dataset.index=String(i);card.setAttribute("aria-label",`Karte ${i+1}`);card.addEventListener("click",()=>flipMemoryCard(i,card));memoryGrid.append(card);}
       if(memoryStart){memoryStart.disabled=true;memoryStart.textContent="🧠 Spiel läuft …";}
     } catch(error){if(memoryStart){memoryStart.disabled=false;memoryStart.textContent="▶ Spiel starten";} console.error(error);}
@@ -309,6 +320,39 @@
       if (fallback) fallback.style.display = "block";
     };
     if (fallback) fallback.style.display = "none";
+  }
+
+  // Vier-Frame-Schlafanimation; die bestehende Float-Animation des Wrappers bleibt erhalten.
+  const sleepingFrames = [
+    "/static/images/pet/dragon_sleeping_1.png",
+    "/static/images/pet/dragon_sleeping_2.png",
+    "/static/images/pet/dragon_sleeping_3.png",
+    "/static/images/pet/dragon_sleeping_4.png"
+  ];
+  let sleepAnimationTimer = null;
+  let sleepFrameIndex = 0;
+
+  function startSleepAnimation() {
+    if (!img || sleepAnimationTimer !== null) return;
+    img.style.display = "";
+    if (fallback) fallback.style.display = "none";
+    sleepFrameIndex = 0;
+    img.src = sleepingFrames[sleepFrameIndex];
+    img.onerror = () => {
+      stopSleepAnimation();
+      setSprite("sleeping");
+    };
+    sleepAnimationTimer = setInterval(() => {
+      sleepFrameIndex = (sleepFrameIndex + 1) % sleepingFrames.length;
+      img.src = sleepingFrames[sleepFrameIndex];
+    }, 800);
+  }
+
+  function stopSleepAnimation() {
+    if (sleepAnimationTimer !== null) {
+      clearInterval(sleepAnimationTimer);
+      sleepAnimationTimer = null;
+    }
   }
 
   function animate(kind) {
@@ -366,19 +410,18 @@
     const bowlLabel = document.getElementById("food-bowl-value");
     if (bowlBar) bowlBar.style.width = `${Math.min(100, bowl / bowlMax * 100)}%`;
     if (bowlLabel) bowlLabel.textContent = `${Math.round(bowl)} / ${Math.round(bowlMax)}`;
-    const cleanButton = document.querySelector(`[data-action="clean"]`);
-    if (cleanButton) cleanButton.disabled = dirt <= 0;
     if (petName && state.pet_name) petName.textContent = state.pet_name;
     if (coinBalance && state.coins !== undefined) coinBalance.textContent = Number(state.coins).toLocaleString("de-DE");
     const needsTitle = document.getElementById("needs-title");
     if (needsTitle && state.pet_name) needsTitle.textContent = `Bedürfnisse von ${state.pet_name}`;
 
     if (state.sleeping) {
-      setSprite("sleeping");
+      startSleepAnimation();
       if (status) status.textContent = "Ich schlafe gerade …";
       if (sleepLabel) sleepLabel.textContent = "Aufwecken";
       if (wrapper) wrapper.classList.add("sleeping");
     } else {
+      stopSleepAnimation();
       if (wrapper) wrapper.classList.remove("sleeping");
       if (sleepLabel) sleepLabel.textContent = "Schlafen";
       if (state.energy <= 20) {
@@ -735,6 +778,9 @@
       try { const response = await fetch("/api/debug/state", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(values)}); const result = await response.json(); if (!response.ok || !result.ok) throw new Error(result.detail || "Speichern fehlgeschlagen"); render(result.state); debugFill(result.state); if (debugMessage) debugMessage.textContent = "Debug-Werte gespeichert ✓"; } catch(error) { if (debugMessage) debugMessage.textContent = `Fehler: ${error.message}`; }
     });
   }
+
+  window.addEventListener("virtualpet-cleaning-complete", async () => { await refreshState(); });
+  window.addEventListener("virtualpet-refresh-request", async () => { await refreshState(); });
 
   refreshState();
   refreshShop();

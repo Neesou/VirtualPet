@@ -25,7 +25,7 @@
 ## Phase 2 Erweiterung: Memory
 
 - 4x4 Spielfeld mit 8 Symbolpaaren, zufällig gemischt.
-- Maximal 6 Fehler. Alle Paare gefunden = Sieg; 6 Fehler = Niederlage.
+- Maximal 10 Fehler. Alle Paare gefunden = Sieg; 10 Fehler = Niederlage.
 - Jedes Paar gibt sofort 4 Drachentaler und +2 Spaß.
 - Jeder Fehler gibt -1 Spaß.
 - Perfektes Spiel (8 Paare, 0 Fehler): zusätzlich +5 DT und +5 Spaß.

@@ -60,13 +60,12 @@
           <div class="action-grid">
             <button class="action-btn pet" data-action="pet"><span>✋</span><b>Streicheln</b></button>
             <button class="action-btn sleep" data-action="sleep"><span>🌙</span><b id="sleep-label">Schlafen</b></button>
-            <button class="action-btn clean" data-action="clean"><span>🧹</span><b>Aufräumen</b></button>
           </div>
         </section>
       </aside>
     </section>
     <section class="inventory-card inventory-wide"><h3>🎒 Dein Inventar</h3><div id="inventory-items" class="inventory-items"><div class="loading-text">Inventar wird geladen …</div></div></section>
-    <section class="minigame-launch-card games-wide"><h3>🎮 Spiele</h3><div class="game-launch-grid"><button class="bubble-game-open" id="bubble-game-open" type="button">🫧 Blasenfangen <small>Geschicklichkeit · DT & Spaß</small></button><button class="bubble-game-open memory-game-open" id="memory-game-open" type="button">🧠 Memory <small>8 Paare · max. 6 Fehler</small></button></div></section>
+    <section class="minigame-launch-card games-wide"><h3>🎮 Spiele</h3><div class="game-launch-grid"><button class="bubble-game-open" id="bubble-game-open" type="button">🫧 Blasenfangen <small>Geschicklichkeit · DT & Spaß</small></button><button class="bubble-game-open memory-game-open" id="memory-game-open" type="button">🧠 Memory <small>8 Paare · max. 10 Fehler</small></button><button class="bubble-game-open cleaning-game-open" id="cleaning-game-open" type="button">🧹 Zimmer aufräumen <small>30 Sekunden · bis zu 25% Reinigung</small></button></div></section>
 
     <dialog class="daily-dialog" id="daily-dialog">
       <div class="daily-dialog-content">
@@ -79,6 +78,15 @@
       </div>
     </dialog>
 
+    <dialog class="daily-dialog minigame-reward-dialog" id="minigame-reward-dialog">
+      <div class="daily-dialog-content">
+        <button class="small-btn daily-close" id="minigame-reward-close" type="button" title="Schließen">✕</button>
+        <div class="daily-gift-art">🎉</div>
+        <h2>Alle DT-Belohnungen eingesammelt!</h2>
+        <p>Du hast heute deine 5 belohnten Minispiele genutzt. Du kannst weiterhin spielen und Spaß verdienen, erhältst heute aber keine weiteren Drachentaler.</p>
+        <button class="daily-claim-btn" id="minigame-reward-ok" type="button">Alles klar!</button>
+      </div>
+    </dialog>
 
     <dialog class="bubble-dialog" id="bubble-dialog">
       <div class="drachi-side-panel"><div class="drachi-comment-stage"><div class="pet-comment-bubble" id="pet-comment-bubble" hidden><span id="pet-comment-text"></span><img id="pet-emotion-image" alt=""></div><img class="drachi-peek-sprite" src="/static/images/comments/drachi_peek.png" alt="Drachi schaut beim Minispiel zu"></div></div>
@@ -96,11 +104,22 @@
     <dialog class="memory-dialog" id="memory-dialog">
       <div class="drachi-side-panel"><div class="drachi-comment-stage"><div class="pet-comment-bubble" id="pet-comment-bubble" hidden><span id="pet-comment-text"></span><img id="pet-emotion-image" alt=""></div><img class="drachi-peek-sprite" src="/static/images/comments/drachi_peek.png" alt="Drachi schaut beim Minispiel zu"></div></div>
       <div class="memory-dialog-content">
-        <div class="bubble-game-header"><div><h2>🧠 Drachen-Memory</h2><p>Finde alle 8 Paare. Du hast maximal 6 Fehler.</p></div><button class="small-btn" id="memory-close" type="button" title="Schließen">✕</button></div>
-        <div class="memory-hud"><span>🧩 Paare: <strong id="memory-pairs">0/8</strong></span><span>❌ Fehler: <strong id="memory-errors">0/6</strong></span></div>
+        <div class="bubble-game-header"><div><h2>🧠 Drachen-Memory</h2><p>Finde alle 8 Paare. Du hast maximal 10 Fehler.</p></div><button class="small-btn" id="memory-close" type="button" title="Schließen">✕</button></div>
+        <div class="memory-hud"><span>🧩 Paare: <strong id="memory-pairs">0/8</strong></span><span>❌ Fehler: <strong id="memory-errors">0/10</strong></span></div>
         <div class="memory-grid" id="memory-grid"></div>
         <div class="memory-result" id="memory-result" hidden></div>
         <div class="bubble-game-footer"><button class="bubble-game-start" id="memory-start" type="button">▶ Spiel starten</button></div>
+      </div>
+    </dialog>
+
+
+    <dialog class="cleaning-dialog" id="cleaning-dialog">
+      <div class="cleaning-dialog-content">
+        <div class="bubble-game-header"><div><h2>🧹 Zimmer aufräumen</h2><p>Fange den fallenden Müll mit der Tonne! Steuerung per Maus, A/D oder Pfeiltasten.</p></div><button class="small-btn" id="cleaning-close" type="button" title="Schließen">✕</button></div>
+        <div class="cleaning-hud"><span>⏱️ <strong id="cleaning-timer">30</strong> s</span><span>✅ Entsorgt: <strong id="cleaning-caught">0</strong></span><span>💨 Verpasst: <strong id="cleaning-missed">0</strong></span><span>⭐ Score: <strong id="cleaning-score">0</strong></span></div>
+        <div class="cleaning-arena" id="cleaning-arena"><div class="cleaning-hint" id="cleaning-hint">Bewege die Tonne mit der Maus oder A/D bzw. den Pfeiltasten!</div><div class="cleaning-bin" id="cleaning-bin">🗑️<small>Mülleimer</small></div></div>
+        <div class="cleaning-result" id="cleaning-result" hidden></div>
+        <div class="bubble-game-footer"><button class="bubble-game-start" id="cleaning-start" type="button">▶ Spiel starten</button></div>
       </div>
     </dialog>
 
@@ -153,6 +172,7 @@
     </dialog>
     <footer>Ein kleines Zuhause für deinen Drachen <span>•</span> Version 0.3</footer>
   </main>
+  <script src="/static/js/cleaning_game.js"></script>
   <script src="/static/js/pet.js"></script>
 </body>
 </html>

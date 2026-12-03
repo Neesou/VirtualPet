@@ -24,6 +24,9 @@ SHOP_ITEMS = {
     "plush": {"name": "Plüschtier", "emoji": "🧸", "price": 35, "description": "Ein kuscheliger Freund.", "effects": {"fun": 15, "affection": 5}, "category": "toy"},
     "heart_candy": {"name": "Herzbonbon", "emoji": "💝", "price": 30, "description": "Eine süße kleine Aufmerksamkeit.", "effects": {"affection": 10, "fun": 5}, "category": "consumable"},
     "gift": {"name": "Kleines Geschenk", "emoji": "🎁", "price": 60, "description": "Ein Geschenk, das Drachi Freude macht.", "effects": {"affection": 20, "fun": 10}, "category": "consumable"},
+    # Permanent cleaning robots (purchase once; passive room cleaning)
+    "saug_o_matic": {"name": "Saug-O-Matic", "emoji": "🤖", "price": 750, "description": "Reinigt das Zimmer automatisch mit 1,2% Schmutz pro Stunde.", "upgrade": {}, "category": "upgrade"},
+    "saug_o_dragon_2000": {"name": "Saug-O-Dragon 2000", "emoji": "🐉🤖", "price": 5000, "description": "Der Premium-Sauger: Reinigt automatisch 2% Schmutz pro Stunde.", "upgrade": {}, "category": "upgrade"},
     # Permanent upgrades (purchase once; effect applied immediately)
     "golden_apple_upgrade": {"name": "Goldener Apfel", "emoji": "🍏", "price": 250, "description": "Erhöht das Hunger-Maximum dauerhaft um 20.", "upgrade": {"max_hunger": 20}, "category": "upgrade"},
     "energy_crystal_upgrade": {"name": "Energiekristall", "emoji": "🔮", "price": 350, "description": "Erhöht das Energie-Maximum dauerhaft um 20.", "upgrade": {"max_energy": 20}, "category": "upgrade"},
@@ -136,7 +139,6 @@ def use_item(item_id):
     # verursacht Zimmer-Schmutz statt einfach zu verschwinden.
     if spoiled_overflow > 0:
         state["dirt"] = clamp(float(state.get("dirt", 0.0)) + spoiled_overflow)
-    state["bond"] = clamp(float(state.get("bond", 0.0)) + (0.5 if item.get("category") == "food" else 0.1))
     state["mood"] = "happy"
     state["last_update"] = datetime.now(timezone.utc).timestamp()
 

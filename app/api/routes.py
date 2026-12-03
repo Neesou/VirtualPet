@@ -6,6 +6,7 @@ from app.core.shop_logic import get_shop_data, buy_item, use_item, rename_pet
 from app.core.rewards_logic import get_reward_status, claim_daily_bonus, award_care_reward
 from app.core.bubble_game_logic import start_game, catch_bubble, finish_game
 from app.core.memory_game_logic import start_memory_game, flip_card, resolve_mismatch
+from app.core.cleaning_game_logic import start_cleaning_game, record_cleaning_event, finish_cleaning_game
 from app.core.comment_logic import get_comment
 from app.database.database import read_state, save_state
 
@@ -27,6 +28,14 @@ class BubbleCatchRequest(BaseModel):
 
 class BubbleFinishRequest(BaseModel):
     session_id: str = Field(min_length=1, max_length=64)
+
+class CleaningEventRequest(BaseModel):
+    session_id: str = Field(min_length=1, max_length=64)
+    outcome: str = Field(pattern="^(caught|missed)$")
+
+class CleaningFinishRequest(BaseModel):
+    session_id: str = Field(min_length=1, max_length=64)
+
 
 class MemoryFlipRequest(BaseModel):
     session_id: str = Field(min_length=1, max_length=64)
@@ -115,6 +124,24 @@ def memory_flip(request: MemoryFlipRequest):
 @router.post("/api/minigame/memory/resolve")
 def memory_resolve(request: MemoryResolveRequest):
     return resolve_mismatch(request.session_id)
+
+
+@router.post("/api/minigame/cleaning/start")
+def cleaning_start():
+    return start_cleaning_game()
+
+
+
+@router.post("/api/minigame/cleaning/event")
+def cleaning_event(request: CleaningEventRequest):
+    return record_cleaning_event(request.session_id, request.outcome)
+
+
+
+@router.post("/api/minigame/cleaning/finish")
+def cleaning_finish(request: CleaningFinishRequest):
+    return finish_cleaning_game(request.session_id)
+
 
 
 @router.get("/api/pet/comment/{event}")

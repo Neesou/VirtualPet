@@ -69,17 +69,43 @@ def _start_sleep(state):
 
 
 # Provisorische Werte für die neuen Mechaniken; können später zentral balanciert werden.
-CLEAN_ACTION_AMOUNT = 25.0
-BOND_GAIN_PER_MIN = 0.015
-BOND_LOSS_PER_MIN = 0.03
+BOND_GAIN_PER_MIN = 1.0 / 60.0  # +1 Prozent pro Stunde
+BOND_LOSS_PER_MIN = 0.5 / 60.0  # -0,5 Prozent pro Stunde
+BOND_NEED_THRESHOLD = 10.0
 AUTOCLEAN_BASE_CHANCE_PER_MIN = 0.001
 AUTOCLEAN_BOND_CHANCE_PER_MIN = 0.004
 AUTOCLEAN_AMOUNT_MIN = 2.0
 AUTOCLEAN_AMOUNT_MAX = 5.0
 
+# Passiver Schmutz durch den normalen Alltag (0,1 pro Stunde).
+DIRT_PER_HOUR = 1.39
+DIRT_PER_MIN = DIRT_PER_HOUR / 60.0
+ROBOT_CLEANING_PER_HOUR = {"saug_o_matic": 1.2, "saug_o_dragon_2000": 2.0}
 
-def _apply_minutes(state, minutes):
-    """Verändert Bedürfnisse; der Futtertrog verhindert Hungerabbau solange er gefüllt ist."""
+
+def _robot_cleaning_rate_per_min():
+    """Return the strongest owned robot's passive cleaning rate per minute."""
+    try:
+        from app.database.database import get_connection
+        with get_connection() as conn:
+            owned = {row[0] for row in conn.execute("SELECT upgrade_id FROM pet_upgrades").fetchall()}
+        rate_per_hour = max((ROBOT_CLEANING_PER_HOUR[item] for item in owned if item in ROBOT_CLEANING_PER_HOUR), default=0.0)
+        return rate_per_hour / 60.0
+    except Exception:
+        return 0.0
+
+
+def _apply_minutes(state, minutes, robot_rate=None):
+    """Verändert Bedürfnisse und lässt durch den normalen Alltag langsam Schmutz entstehen."""
+
+    # Drachi wird im Laufe seines normalen Lebens langsam schmutziger, unabhängig
+    # davon, ob er wach ist oder schläft. Überfütterung und Aktivitäten kommen
+    # weiterhin als zusätzliche Schmutzquellen hinzu.
+    state["dirt"] = clamp(state.get("dirt", 0.0) + DIRT_PER_MIN * minutes)
+    if robot_rate is None:
+        robot_rate = _robot_cleaning_rate_per_min()
+    if robot_rate > 0:
+        state["dirt"] = clamp(state["dirt"] - robot_rate * minutes)
 
     rates = SLEEP_PER_MIN if state["sleeping"] else AWAKE_PER_MIN
     hunger_drain = max(0.0, -rates["hunger"] * minutes)
@@ -94,12 +120,12 @@ def _apply_minutes(state, minutes):
     for key in ("energy", "fun", "affection"):
         state[key] = clamp(state[key] + rates[key] * minutes, state.get(f"max_{key}", 100.0))
 
-    # Verbundenheit wächst bei insgesamt gut versorgtem Drachi und sinkt bei
-    # längerer Vernachlässigung. Werte sind bewusst vorläufiges Balancing.
+    # Verbundenheit entsteht ausschließlich durch langfristige Versorgung.
+    # Alle vier Bedürfnisse müssen mindestens 10 % betragen.
     needs = [state["hunger"], state["energy"], state["fun"], state["affection"]]
-    if min(needs) >= 50:
+    if all(value >= BOND_NEED_THRESHOLD for value in needs):
         state["bond"] = clamp(state.get("bond", 0.0) + BOND_GAIN_PER_MIN * minutes)
-    elif min(needs) < 25:
+    else:
         state["bond"] = clamp(state.get("bond", 0.0) - BOND_LOSS_PER_MIN * minutes)
 
     # Selbstständiges Aufräumen: Chance steigt mit Verbundenheit.
@@ -132,6 +158,7 @@ def advance_state(state, current=None):
     elapsed = max(0.0, current - previous)
 
     remaining = elapsed
+    robot_rate = _robot_cleaning_rate_per_min()
 
     # Simulation in maximal 60-Sekunden-Schritten.
     # Dadurch werden Schlaf- und Wachphasen auch offline berücksichtigt.
@@ -145,7 +172,7 @@ def advance_state(state, current=None):
                 float(state.get("sleep_accumulated", 0.0)) + seconds
             )
 
-        _apply_minutes(state, minutes)
+        _apply_minutes(state, minutes, robot_rate)
 
         remaining -= seconds
         state["last_update"] += seconds
@@ -204,19 +231,9 @@ def perform_action(action):
             "state": state,
         }
 
-    # Zimmer aufräumen
-    elif action == "clean":
-        if state.get("dirt", 0.0) <= 0:
-            return {"ok": False, "message": f"{state['pet_name']}s Zimmer ist bereits sauber. ✨", "state": state}
-        cleaned = min(CLEAN_ACTION_AMOUNT, state.get("dirt", 0.0))
-        state["dirt"] = clamp(state.get("dirt", 0.0) - cleaned)
-        state["bond"] = clamp(state.get("bond", 0.0) + 0.5)
-        message = f"Du hast das Zimmer aufgeräumt! {cleaned:.0f} Schmutz entfernt. 🧹"
-
     # Streicheln
     elif action == "pet":
         state["affection"] = clamp(state["affection"] + 12, state.get("max_affection", 100.0))
-        state["bond"] = clamp(state.get("bond", 0.0) + 1.0)
         state["mood"] = "happy"
 
         message = "Hehe, das kitzelt! Ich mag das. 💙"

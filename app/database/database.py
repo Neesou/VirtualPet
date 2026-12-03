@@ -30,12 +30,23 @@ def get_connection():
         max_fun REAL NOT NULL DEFAULT 100, max_affection REAL NOT NULL DEFAULT 100,
         max_food_bowl REAL NOT NULL DEFAULT 100
     )""")
+    conn.execute("""CREATE TABLE IF NOT EXISTS cleaning_games (
+        session_id TEXT PRIMARY KEY, started_at REAL NOT NULL, caught INTEGER NOT NULL DEFAULT 0,
+        missed INTEGER NOT NULL DEFAULT 0, finished INTEGER NOT NULL DEFAULT 0,
+        score INTEGER, cleaned REAL
+    )""")
     conn.execute("""CREATE TABLE IF NOT EXISTS memory_games (
         session_id TEXT PRIMARY KEY, deck_json TEXT NOT NULL, matched_json TEXT NOT NULL,
         revealed_json TEXT NOT NULL, errors INTEGER NOT NULL DEFAULT 0,
         pairs_found INTEGER NOT NULL DEFAULT 0, finished INTEGER NOT NULL DEFAULT 0,
-        created_at REAL NOT NULL
+        created_at REAL NOT NULL, reward_eligible INTEGER NOT NULL DEFAULT 1
     )""")
+    # Shared daily allowance for regular minigames (cleaning is excluded).
+    conn.execute("CREATE TABLE IF NOT EXISTS daily_minigame_rewards (reward_date TEXT PRIMARY KEY, plays INTEGER NOT NULL DEFAULT 0)")
+    bubble_cols = {r[1] for r in conn.execute("PRAGMA table_info(bubble_games)")}
+    if "reward_eligible" not in bubble_cols: conn.execute("ALTER TABLE bubble_games ADD COLUMN reward_eligible INTEGER NOT NULL DEFAULT 1")
+    memory_cols = {r[1] for r in conn.execute("PRAGMA table_info(memory_games)")}
+    if "reward_eligible" not in memory_cols: conn.execute("ALTER TABLE memory_games ADD COLUMN reward_eligible INTEGER NOT NULL DEFAULT 1")
     columns = {r[1] for r in conn.execute("PRAGMA table_info(pet_state)")}
     if "coins" not in columns:
         conn.execute("ALTER TABLE pet_state ADD COLUMN coins INTEGER NOT NULL DEFAULT 100")
@@ -109,7 +120,7 @@ def get_connection():
     conn.execute("""CREATE TABLE IF NOT EXISTS bubble_games (
         session_id TEXT PRIMARY KEY, started_at REAL NOT NULL, duration REAL NOT NULL,
         bubbles_json TEXT NOT NULL, caught_json TEXT NOT NULL DEFAULT '[]',
-        finished INTEGER NOT NULL DEFAULT 0, reward_coins INTEGER NOT NULL DEFAULT 0
+        finished INTEGER NOT NULL DEFAULT 0, reward_coins INTEGER NOT NULL DEFAULT 0, reward_eligible INTEGER NOT NULL DEFAULT 1
     )""")
     columns = {r[1] for r in conn.execute("PRAGMA table_info(pet_state)")}
     if "sleep_accumulated" not in columns: conn.execute("ALTER TABLE pet_state ADD COLUMN sleep_accumulated REAL NOT NULL DEFAULT 0")
